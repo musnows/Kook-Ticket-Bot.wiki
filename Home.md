@@ -1,4 +1,8 @@
-# 本文首发于 https://blog.musnow.top/posts/2556995516/
+# 本文首发于 https://blog.musnow.top/posts/2556995516/ 
+
+本wiki更新滞后，请以👆为准。如果这个连接坏掉了，请开issue告诉我。谢谢！
+
+----
 
 教你白嫖replit部署kook的ticket机器人
 
