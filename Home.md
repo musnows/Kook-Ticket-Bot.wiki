@@ -14,7 +14,11 @@
 
 所以在这里利用[replit](https://replit.com/)和[uptimerobot](https://uptimerobot.com/)两个平台，给大家介绍一个白嫖的方法，实现部署[kook-ticket-bot](https://gitee.com/musnow/Kook-Ticket-Bot/tree/main)
 
-<font color=Red>注意！</font>replit上的免费仓库，默认是**公开**的，也就是所有人都能访问到你这个仓库里面的文件，包括bot的token和日志信息！若您的ticket-bot对数据私密性要求较高，请**自购服务器**或找开发者代为部署！
+<font color=Red>注意！</font>replit上的免费仓库，默认是**公开**的，也就是所有人都能访问到你这个仓库里面的文件，包括bot的token和日志信息！
+
+若您的ticket-bot对数据私密性要求较高，请**自购服务器**或找开发者代为部署！
+
+> replit付费为20美元/月，远高于大部分云服务器价格
 
 # 2.准备
 
