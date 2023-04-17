@@ -1,4 +1,4 @@
-# 本文首发于 https://blog.musnow.top/posts/2556995516/?utm_source=github
+# 本文首发于 [blog.musnow.top/posts/2556995516](https://blog.musnow.top/posts/2556995516/?utm_source=github)
 
 本wiki更新滞后，请以👆为准。如果这个链接坏掉了，请开issue告诉我。谢谢！
 
