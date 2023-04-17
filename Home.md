@@ -6,7 +6,6 @@
 
 教你白嫖replit部署kook的ticket机器人
 
-<!--more-->
 
 # 1.前言
 
@@ -14,11 +13,9 @@
 
 所以在这里利用[replit](https://replit.com/)和[uptimerobot](https://uptimerobot.com/)两个平台，给大家介绍一个白嫖的方法，实现部署[kook-ticket-bot](https://gitee.com/musnow/Kook-Ticket-Bot/tree/main)
 
-<font color=Red>注意！</font>replit上的免费仓库，默认是**公开**的，也就是所有人都能访问到你这个仓库里面的文件，包括bot的token和日志信息！
+> 该方法理论上支持所有使用`khl.py`框架编写的机器人！
 
-若您的ticket-bot对数据私密性要求较高，请**自购服务器**或找开发者代为部署！
-
-> replit付费为20美元/月，远高于大部分云服务器价格
+<font color=Red>注意！</font>replit上的免费仓库，默认是**公开**的，也就是所有人都能访问到你这个仓库里面的文件，包括bot的token和日志信息！若您的ticket-bot对数据私密性要求较高，请**自购服务器**或找开发者代为部署！
 
 # 2.准备
 
@@ -38,9 +35,11 @@
 
 随后就是注册这两个平台的账户了，应该不需要教吧（doge）
 
-## 2.2 打开gitee仓库
+## 2.2 打开gitee/github仓库
 
 > https://gitee.com/musnow/Kook-Ticket-Bot/tree/main/code
+>
+> https://github.com/musnows/Kook-Ticket-Bot
 
 为了方便访问，我将ticket-bot在gitee也传了一份，大家打开仓库的code目录，准备拷贝代码。能使用github的，建议用GitHub（因为github的代码更加新）
 
@@ -185,7 +184,13 @@ TZ = 'Asia/Shanghai'
 
 ![image-20230209190841115](https://img.musnow.top/i/2023/02/63e4d437ebe6e.png)
 
-因为采用了webhook的链接，需要去后台填入callback url，填入后点击重试。如果没有红色字体报错，那就是成功了。
+因为采用了webhook的链接，需要去后台填入`callback url`，填入后点击重试。如果没有红色字体报错，那就是成功了！
+
+~~~
+replit给的url/khl-wh
+~~~
+
+如果不成功，先尝试在浏览器中访问此url，看看是否出现了`405 Method Not Allowed`，如果出现了，代表程序正常运行，多点击几次重试即可。这点在README里面也有说明
 
 ![image-20230405111314195](https://img.musnow.top/i/2023/04/642ce74b99d9b.png)
 
@@ -235,13 +240,92 @@ TZ = 'Asia/Shanghai'
 
 如果你create完毕，发现是黑色的，那就点击一下`start`让他开始运行
 
+### 解决405错误导致的down
+
+在我replit部署机器人，使用uptimerobot的时候，遇到了下面的问题。我在uptimerobot里面填入了replit的url如下
+
+~~~
+replit给的url/khl-wh
+~~~
+
+但由于免费版本的uptimerobot仅支持head请求，而`/khl-wh`路径是只支持post请求的。由此便引发了这个问题
+
+![image-20230416155025770](https://img.musnow.top/i/2023/04/643ba8c8dfbe5.png)
+
+![image-20230416155139283](https://img.musnow.top/i/2023/04/643ba90b2be21.png)
+
+> 说来奇怪，我其他三个在replit上面用webhook部署的机器人并没有出现这个问题（理论上来说应该会出现才对）不管这个，有问题我们就解决问题
+>
+> ![image-20230416155200347](https://img.musnow.top/i/2023/04/643ba920423bc.png)
+
+解决办法如下，找到`main.py`，选中`Bot`，右键`jump to definition`，转到定义
+
+![image-20230416155513114](https://img.musnow.top/i/2023/04/643ba9e145ea7.png)
+
+或者在左侧选择`show hidden files`，进入`venv`文件夹
+
+![image-20230416160154395](https://img.musnow.top/i/2023/04/643bab725ef05.png)
+
+这时候便展开了隐藏的包文件，路径为
+
+~~~
+venv/lib/python3.10/site-packages/khl/bot/bot.py
+~~~
+
+![image-20230416155822038](https://img.musnow.top/i/2023/04/643baa9e19de5.png)
+
+![image-20230416155631350](https://img.musnow.top/i/2023/04/643baa2f5b94b.png)
+
+我们需要找的文件是
+
+~~~
+venv/lib/python3.10/site-packages/khl/receiver.py
+~~~
+
+进去之后，找到大概180行的位置，有一个
+
+~~~python
+self.app.router.add_post(self.route, on_recv)
+~~~
+
+复制如下代码替换原有，这个代码的作用是给`/khl-wh`添加get请求的支持，这样uptimerobot的head请求就不会报错了
+
+~~~python
+        async def on_root(request: web.Request):
+            return web.Response(body=f"khl.py get recv!",
+                            content_type='text/html',status=200)
+
+        self.app.router.add_post(self.route, on_recv)
+        self.app.router.add_get(self.route, on_root)
+~~~
+
+配置了之后，重新启动机器人，将url粘贴到浏览器，尝试访问
+
+~~~
+replit给的url/khl-wh
+~~~
+
+这时候显示的就不再是405，而是`khl.py get recv!`了，表明代码修改正确！
+
+![image-20230416160342496](https://img.musnow.top/i/2023/04/643babde4d995.png)
+
+这时候去看看uptimerobot，它的请求就没有出错了！
+
+![image-20230416160241511](https://img.musnow.top/i/2023/04/643baba150f27.png)
+
+完美解决！
+
 # 4.下线机器人
 
 bot有一个特殊的kill命令。执行此kill命令，可以刷新缓冲区。
 
-避免出现数据在缓冲区中没有写入到文件，导致丢失日志or数据文件。
+避免出现数据在缓冲区中没有写入到文件，导致丢失日志or数据文件
 
-![image-20230412201649429](https://img.musnow.top/i/2023/04/6436a1375c1be.png)
+~~~
+/kill @机器人
+~~~
+
+![image-20230416160545519](https://img.musnow.top/i/2023/04/643bac5964c35.png)
 
 **如果你想退出bot，建议使用kill命令来操作**！
 
@@ -265,7 +349,12 @@ bot有一个特殊的kill命令。执行此kill命令，可以刷新缓冲区。
 
 <font color=Red>再次提醒！</font>replit上的免费仓库，默认是**公开**的，也就是所有人都能访问到你这个仓库里面的文件，包括bot的token和日志信息！
 
+* 为了规避token泄漏造成过大影响，建议**每隔一段时间**就上后台重置token
+
 若您的ticket-bot对数据私密性要求较高，请**自购服务器**或找开发者代为部署！
 
-> 关于自购服务器相关事项，可加入帮助服务器咨询我，我可以帮助你**配置服务器的Python基本环境**（PS：请不要误会，我不是卖服务器的，我也没有接广告）
+关于自购服务器相关事项，可加入帮助服务器咨询我，我可以帮助你**配置服务器的Python基本环境**
 
+[![khl server](https://www.kaiheila.cn/api/v3/badge/guild?guild_id=3986996654014459&style=0)](https://kook.top/gpbTwZ)
+
+>PS：请不要误会，我不是卖服务器的，我也没有接广告😂
